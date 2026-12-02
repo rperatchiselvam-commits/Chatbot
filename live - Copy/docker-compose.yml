@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    environment:
+      PORT: 8000
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+      CHAT_DATABASE_PATH: /app/data/chatbot.db
+    volumes:
+      - chatbot-data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    environment:
+      BACKEND_PROXY_TARGET: http://backend:8000
+    depends_on:
+      - backend
+
+volumes:
+  chatbot-data:
